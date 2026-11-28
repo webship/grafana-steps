@@ -194,13 +194,41 @@ async function openTimePicker(page) {
 // A row of the dashboards' list, by the title it shows.
 const listRow = (page, title) => content(page).getByRole('row', { name: new RegExp(`^${esc(title)}( |$)`) });
 
-// A checkbox of a row: a hidden input under a span that takes the clicks, so its label is clicked, as a person's
-// click on the box lands there.
+// The row stays the same element of the page for the time given: the list is not being drawn again under it. False
+// when it is still being drawn again once the page's budget is spent.
+async function steady(row, ms = 500) {
+  const end = Date.now() + WAIT.page;
+  while (Date.now() < end) {
+    const before = await row.elementHandle({ timeout: WAIT.dialog }).catch(() => null);
+    if (before) {
+      await sleep(ms);
+      const after = await row.elementHandle({ timeout: 1000 }).catch(() => null);
+      if (after && await after.evaluate((el, other) => el === other && el.isConnected, before).catch(() => false)) return true;
+    } else {
+      await sleep(100);
+    }
+  }
+  return false;
+}
+
+// A checkbox of a row of a list: a hidden input under a span that takes the clicks, so its label is clicked, as a
+// person's click on the box lands there. A list is drawn again while its requests come back, and a row drawn again
+// forgets a click made on the one before it. So each try waits for the page's requests to be answered and for the row
+// to stay the same element, clicks, then reads the box; when it is not ticked, the next try waits all of that again,
+// three tries at most. Says whether the box is ticked, and in how many tries.
 async function tick(row) {
+  const page = row.page();
   const box = row.getByRole('checkbox').first();
-  if (await box.isChecked()) return;
-  await box.evaluate((input) => (input.closest('label') || input.parentElement).click());
-  if (!(await until(() => box.isChecked(), Boolean, WAIT.dialog))) throw failure(row.page(), 'The row\'s checkbox did not take the click.');
+  let tries = 0;
+  while (tries < 3) {
+    if (await box.isChecked().catch(() => false)) return { ticked: true, tries };
+    tries += 1;
+    await page.waitForLoadState('networkidle', { timeout: WAIT.page }).catch(() => {});
+    await steady(row);
+    await box.evaluate((input) => (input.closest('label') || input.parentElement).click()).catch(() => {});
+    if (await until(() => box.isChecked(), Boolean, WAIT.dialog / 2)) return { ticked: true, tries };
+  }
+  return { ticked: false, tries };
 }
 
 // The folder and the group the steps keep their alert rules in, and how often the app evaluates them (seconds).
@@ -278,6 +306,6 @@ async function ruleState(world, title) {
 module.exports = {
   HINTS, failure, WAIT, sleep, esc, words, until, base, url, account, api, content, profileButton, logInButton,
   signedState, panel, panelText, tableRows, dashboardNamed, favouriteButton, openDashboardTitle, timeRangeButton,
-  timeRange, openTimePicker, listRow, tick, ALERTS, makeAlertRule, makeDashboard, purgeDeletedRules, openRuleList,
+  timeRange, openTimePicker, listRow, steady, tick, ALERTS, makeAlertRule, makeDashboard, purgeDeletedRules, openRuleList,
   ruleState,
 };

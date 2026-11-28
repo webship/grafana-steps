@@ -148,7 +148,7 @@ address (`javascript.ignore`), and nothing else:
 | `apis/userstorage.grafana.app/…/user-storage/…` | 404 | 13.3 asks its user storage for what it keeps for a user (the page history, the alert rules' view, a notice it showed) before there is any |
 | `apis/quotas.grafana.app/…/usage?…` | 501 | 13.3's dashboards' search asks for the folders' and dashboards' quota usage, which a server without quotas does not serve |
 | `api/gnet/plugins/…/versions/…` | 404 | a data source's page asks the plugin catalogue about its plugin's version, which it does not list for a plugin built into the app |
-| `…/login` | 401 | a refused sign-in |
+| `…/login` | 401 | a refused sign-in; with or without its status text ("401 (Unauthorized)", or "401 ()" over HTTP/2, which has none) |
 
 ## Steps
 
@@ -272,6 +272,13 @@ Grafana is used as it ships. Read while the steps were written, left as they are
    sites turn that off (see [Testing this package](#testing-this-package)).
 8. **Grafana 13.3 needs more than 12.4:** here it held 300 to 770 MiB of memory once started (12.4: 120 to 270 MiB),
    and its first start runs more database migrations. Both stop within a fifth of a second on a stop signal.
+9. **The dashboards' list is drawn again once the requests of its search come back,** and a row drawn again forgets a
+   click made on its checkbox before that: the step that deletes a dashboard ticks its row once the list's search has
+   answered, the page's requests are done and the row stays the same element, then reads the box; when it is not
+   ticked, it waits all of that again, three tries at most (webship/grafana-steps#3, seen on apps slower than the test
+   sites).
+10. **Over HTTP/2 the browser logs a refused sign-in as "401 ()",** with no status text: the address of the login is
+   what this pack's suite leaves out, with any status text.
 
 ## Grafana's own tests and this pack
 
