@@ -183,10 +183,17 @@ Then(/^the dashboard should (not )?be a favourite$/, async function (not) {
 When(/^(?:I |we )?delete the observability platform's dashboard "([^"]*)"$/, async function (title) {
   const page = this.page;
   const found = await h.dashboardNamed(this, title);
+  // The list's search answers first (13.3 asks its dashboard API's search, 12.4 /api/search), then the list is drawn.
+  const searched = page.waitForResponse((r) => r.url().includes('/search?') && r.request().method() === 'GET', { timeout: h.WAIT.page }).catch(() => null);
   await page.goto(h.url(this, `/dashboards?query=${encodeURIComponent(title)}`));
+  await searched;
   const row = h.listRow(page, title).first();
   if (!(await h.until(() => row.isVisible(), Boolean, h.WAIT.page))) throw h.failure(page, `No dashboard titled "${title}" in the dashboards' search.`);
-  await h.tick(row);
+  // Its row is ticked once the list's requests are answered and the row is no longer drawn again (h.tick).
+  const ticked = await h.tick(row);
+  if (!ticked.ticked) {
+    throw h.failure(page, `The checkbox of the dashboard "${title}" in the dashboards' list did not take the click (${ticked.tries} tries, each after the list's requests and with its row steady).`);
+  }
   await h.content(page).getByRole('button', { name: 'Delete', exact: true }).first().click();
   const dialog = page.getByRole('dialog', { name: 'Delete' });
   if (!(await h.until(() => dialog.isVisible(), Boolean, h.WAIT.dialog))) throw h.failure(page, `The app asked nothing before deleting the dashboard "${title}".`);

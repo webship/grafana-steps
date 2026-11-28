@@ -47,8 +47,8 @@ const IGNORED = [
   // A data source's page asks the plugin catalogue (grafana.com, through the app) about its plugin's version, which
   // it does not list for a plugin built into the app: 404.
   'api/gnet/plugins/[^/]+/versions/',
-  // A refused sign-in: the login answers 401.
-  'status of 401 \\(Unauthorized\\) @ [^ ]+/login$',
+  // A refused sign-in: the login answers 401 ("401 (Unauthorized)", or "401 ()" over HTTP/2, which has no status text).
+  'status of 401 \\([^)]*\\) @ [^ ]+/login$',
 ];
 
 module.exports = {
