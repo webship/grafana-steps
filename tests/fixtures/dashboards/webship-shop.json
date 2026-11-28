@@ -1,0 +1,119 @@
+{
+  "uid": "webship-shop",
+  "title": "Webship shop",
+  "tags": [
+    "webship"
+  ],
+  "timezone": "utc",
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "region",
+        "label": "region",
+        "type": "custom",
+        "query": "north,south,east",
+        "current": {
+          "text": "south",
+          "value": "south"
+        },
+        "options": [
+          {
+            "text": "north",
+            "value": "north",
+            "selected": false
+          },
+          {
+            "text": "south",
+            "value": "south",
+            "selected": true
+          },
+          {
+            "text": "east",
+            "value": "east",
+            "selected": false
+          }
+        ]
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Orders today",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 6
+      },
+      "datasource": {
+        "type": "grafana-testdata-datasource",
+        "uid": "testdata"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-testdata-datasource",
+            "uid": "testdata"
+          },
+          "scenarioId": "csv_content",
+          "csvContent": "orders\n42"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 2,
+      "type": "table",
+      "title": "Orders by region",
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 16,
+        "h": 6
+      },
+      "datasource": {
+        "type": "grafana-testdata-datasource",
+        "uid": "testdata"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-testdata-datasource",
+            "uid": "testdata"
+          },
+          "scenarioId": "csv_content",
+          "csvContent": "region,orders\nnorth,12\nsouth,30\neast,7"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "text",
+      "title": "Selected region",
+      "gridPos": {
+        "x": 0,
+        "y": 6,
+        "w": 24,
+        "h": 3
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "The orders of the region ${region}."
+      }
+    }
+  ]
+}
