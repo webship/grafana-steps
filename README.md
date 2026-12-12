@@ -335,6 +335,10 @@ Every page a step touches was opened in a real browser first and read while it c
 what the delete asks, where a deleted dashboard and a deleted alert rule go. The steps were written from that, and are
 proven on Grafana 13.3.2 and 12.4.16, in English, with Chromium.
 
+## Sponsor
+
+Webship-js, its step packs, Webship Workspace and its plugins are free and open source. If they help your team, please [sponsor Webship](https://webship.co/sponsor). Sponsorship keeps them working with every new release of the platforms they test.
+
 ## License
 
 MIT
