@@ -1,5 +1,9 @@
 # grafana-steps
 
+<!-- links:start -->
+**Links:** [npm](https://www.npmjs.com/package/@webship-js/grafana-steps) · [GitHub](https://github.com/webship/grafana-steps) · [Issues](https://github.com/webship/grafana-steps/issues) · [Releases](https://github.com/webship/grafana-steps/releases) · [Docs](https://webship.co/docs/webship-js/2.0.x/grafana-step-definitions) · [Webship-js](https://webship.co/docs/webship-js/2.0.x)
+<!-- links:end -->
+
 <p align="center"><img src="https://raw.githubusercontent.com/webship/grafana-steps/2.0.x/assets/logo.svg" alt="Grafana logo" width="96"></p>
 
 Cucumber step definitions for Grafana, the open-source observability platform, for
@@ -24,7 +28,7 @@ observability platform".
 ## Install
 
 ```bash
-npm install --save-dev @webship-js/grafana-steps
+npm install --save-dev webship-js @webship-js/grafana-steps
 ```
 
 List its step definitions in `cucumber.js`, after webship-js's own, and name the account in its world parameters, its
@@ -215,6 +219,18 @@ address (`javascript.ignore`), and nothing else:
 | `When I make\|delete the annotation "…" on the dashboard "…"` | `POST /api/annotations` at this moment, or the dashboard's annotations of that text deleted |
 | `Then the dashboard "…" should [not] have the annotation "…"` | `GET /api/annotations?dashboardUID=…` |
 | `Then the dashboard "…" should be titled "…"` | `GET /api/dashboards/uid/…` |
+
+## Users and roles
+
+The accounts this suite signs in as, each with a real role of Grafana (the build makes them with its own tools).
+
+| User | Role in Grafana | What they can do |
+| --- | --- | --- |
+| `admin` | Server Admin + org Admin | Users, orgs, data sources, everything |
+
+More roles: planned (`editor`, `viewer`).
+
+Roles as Grafana documents them: https://grafana.com/docs/grafana/latest/administration/roles-and-permissions/
 
 ## The test account
 
